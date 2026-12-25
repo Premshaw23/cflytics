@@ -24,7 +24,6 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Card, CardContent } from '@/components/ui/card'
 import { useProblems } from '@/lib/hooks/useProblems'
 
 function CompilerContent() {
@@ -36,7 +35,11 @@ function CompilerContent() {
     const queryClient = useQueryClient()
     const { data: statusData, refetch: statusRefetch, isFetching: isStatusFetching } = useUserProblemStatus()
     const { userInfo } = useUserData({ handle: user?.handle || '', enabled: !!user?.handle })
-    const { data: problemsData } = useProblems({ enabled: !problemId })
+    const {
+        data: problemsData,
+        isLoading: isProblemsLoading,
+        refetch: refetchProblems,
+    } = useProblems({ enabled: !problemId })
 
     const normId = problemId ? normalizeProblemId(problemId) : ""
     const isSolved = normId && statusData?.solvedIds.includes(normId)
@@ -161,16 +164,22 @@ function CompilerContent() {
     }, [code, language, problemId, showSelection])
 
     const handlePickRandom = async () => {
-        if (!problemsData || !Array.isArray(problemsData.problems) || problemsData.problems.length === 0) {
-            toast.error("No problems available. Please try again later or check your connection.");
-            return;
-        }
-
         setIsPickingRandom(true);
         try {
+            let availableProblems = problemsData?.problems;
+            if (!availableProblems?.length) {
+                const result = await refetchProblems();
+                availableProblems = result.data?.problems;
+            }
+
+            if (!availableProblems?.length) {
+                toast.error("No problems available. Please try again later or check your connection.");
+                return;
+            }
+
             const userRating = userInfo.data?.rating || 800;
             // Find problems within range (userRating +/- 200)
-            const filtered = problemsData.problems.filter(p =>
+            const filtered = availableProblems.filter(p =>
                 typeof p.rating === 'number' && Math.abs(p.rating - userRating) <= 200
             );
 
@@ -178,11 +187,11 @@ function CompilerContent() {
             let pool = filtered;
             if (pool.length === 0) {
                 // Try all problems with a rating (any rating)
-                pool = problemsData.problems.filter(p => typeof p.rating === 'number');
+                pool = availableProblems.filter(p => typeof p.rating === 'number');
             }
             if (pool.length === 0) {
                 // Fallback to all problems (even if unrated)
-                pool = problemsData.problems;
+                pool = availableProblems;
             }
 
             if (!pool || pool.length === 0) {
@@ -267,22 +276,6 @@ function CompilerContent() {
             setIsRunning(false);
         }
     }, [code, language, problemId]);
-
-    // Keyboard Shortcuts
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            // Ctrl/Cmd + Enter to Run Code
-            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                e.preventDefault()
-                if (!isRunning) {
-                    handleRunCode()
-                }
-            }
-        }
-
-        window.addEventListener('keydown', handleKeyDown)
-        return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [handleRunCode, isRunning])
 
     const handleSubmit = useCallback(async (customCases: { input: string; expectedOutput: string }[] = []) => {
         if (!problemId) {
@@ -381,58 +374,64 @@ function CompilerContent() {
         }
     }
 
-    // Keyboard Shortcuts
+    // Keep compiler shortcuts in one listener to avoid running twice on Ctrl/Cmd+Enter.
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
                 e.preventDefault()
-                handleRunCode([])
+                if (!isRunning) handleRunCode()
             }
             if ((e.ctrlKey || e.metaKey) && e.key === 's') {
                 e.preventDefault()
-                handleSubmit([])
+                if (!isRunning) handleSubmit()
             }
         }
 
         window.addEventListener('keydown', handleKeyDown)
         return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [handleRunCode, handleSubmit])
+    }, [handleRunCode, handleSubmit, isRunning])
 
     return (
-        <div className={`flex flex-col bg-background ${isFullScreen ? 'fixed inset-0 z-50 overflow-hidden' : 'h-full'}`}>
+        <div className={`relative flex flex-col bg-background ${isFullScreen ? 'fixed inset-0 z-50 overflow-hidden' : 'h-full'}`}>
             {/* Selection Overlay */}
             {!problemId && showSelection && (
                 <div className="absolute inset-0 z-100 bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
                     <div className="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 gap-8 animate-in zoom-in-95 fade-in duration-500">
                         {/* Option 1: Random Challenge */}
-                        <Card
-                            className="bg-card/40 border-border/40 hover:border-primary/50 transition-all cursor-pointer hover:shadow-2xl hover:shadow-primary/5 group rounded-[32px] overflow-hidden"
+                        <button
+                            type="button"
                             onClick={handlePickRandom}
+                            disabled={isPickingRandom}
+                            aria-busy={isPickingRandom || isProblemsLoading}
+                            className="w-full bg-card/40 border border-border/40 hover:border-primary/50 transition-all cursor-pointer hover:shadow-2xl hover:shadow-primary/5 group rounded-[32px] overflow-hidden disabled:cursor-wait disabled:opacity-80"
                         >
-                            <CardContent className="p-10 flex flex-col items-center text-center space-y-6">
+                            <div className="p-10 flex flex-col items-center text-center space-y-6">
                                 <div className="p-6 rounded-[24px] bg-primary/10 border border-primary/20 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-500">
                                     <Dices className="w-12 h-12" />
                                 </div>
                                 <div className="space-y-2">
                                     <h2 className="text-2xl font-black uppercase tracking-tighter">Random Challenge</h2>
                                     <p className="text-muted-foreground text-xs uppercase font-bold tracking-widest leading-relaxed">
-                                        Solve a Codeforces problem targetted at your rating <span className="text-primary">({userInfo.data?.rating || 800})</span>
+                                        {isProblemsLoading && !problemsData
+                                            ? "Loading available problems..."
+                                            : <>Solve a Codeforces problem targeted at your rating <span className="text-primary">({userInfo.data?.rating || 800})</span></>}
                                     </p>
                                 </div>
-                                {isPickingRandom && <Loader2 className="w-6 h-6 animate-spin text-primary" />}
-                            </CardContent>
-                        </Card>
+                                {(isPickingRandom || (isProblemsLoading && !problemsData)) && <Loader2 className="w-6 h-6 animate-spin text-primary" />}
+                            </div>
+                        </button>
 
                         {/* Option 2: Blank Compiler */}
-                        <Card
-                            className="bg-card/40 border-border/40 hover:border-indigo-500/50 transition-all cursor-pointer hover:shadow-2xl hover:shadow-indigo-500/5 group rounded-[32px] overflow-hidden"
+                        <button
+                            type="button"
                             onClick={() => {
                                 setShowSelection(false)
                                 setShowDescription(false)
                             }}
+                            className="w-full bg-card/40 border border-border/40 hover:border-primary/50 transition-all cursor-pointer hover:shadow-2xl hover:shadow-primary/5 group rounded-[32px] overflow-hidden"
                         >
-                            <CardContent className="p-10 flex flex-col items-center text-center space-y-6">
-                                <div className="p-6 rounded-[24px] bg-indigo-500/10 border border-indigo-500/20 group-hover:bg-indigo-500 group-hover:text-white transition-all duration-500">
+                            <div className="p-10 flex flex-col items-center text-center space-y-6">
+                                <div className="p-6 rounded-[24px] bg-primary/10 border border-primary/20 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-500">
                                     <Terminal className="w-12 h-12" />
                                 </div>
                                 <div className="space-y-2">
@@ -441,8 +440,8 @@ function CompilerContent() {
                                         Pure compilation environment. No problem constraints, just your code.
                                     </p>
                                 </div>
-                            </CardContent>
-                        </Card>
+                            </div>
+                        </button>
                     </div>
                 </div>
             )}

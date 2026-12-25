@@ -16,13 +16,17 @@ import Image from "next/image";
 
 export function Sidebar() {
     const pathname = usePathname();
-    const [isCollapsed, setIsCollapsed] = React.useState(false);
+    const [isCollapsed, setIsCollapsed] = React.useState(pathname === "/compiler");
+
+    React.useEffect(() => {
+        setIsCollapsed(pathname === "/compiler");
+    }, [pathname]);
 
     return (
         <motion.nav
             initial={false}
-            animate={{ width: isCollapsed ? 80 : 260 }}
-            className="hidden lg:flex flex-col h-screen border-r border-border bg-background z-50 shrink-0 relative overflow-hidden"
+            animate={{ width: isCollapsed ? 80 : 240 }}
+            className="hidden lg:flex flex-col h-screen border-r border-sidebar-border bg-sidebar z-50 shrink-0 relative overflow-hidden"
         >
             {/* Header / Logo Area */}
             <div className="h-auto py-4 flex items-center px-6 shrink-0">
@@ -98,7 +102,7 @@ export function Sidebar() {
             </div>
 
             {/* Bottom Actions */}
-            <div className="p-4 border-t border-zinc-200 dark:border-white/5 space-y-1.5 shrink-0 bg-white dark:bg-zinc-950">
+            <div className="p-4 border-t border-sidebar-border space-y-1.5 shrink-0 bg-sidebar">
                 <Link
                     href="/settings"
                     className={cn(

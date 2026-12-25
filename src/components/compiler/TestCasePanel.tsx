@@ -244,57 +244,45 @@ export function TestCasePanel({
     return (
         <div className="flex h-full flex-col bg-background">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col h-full">
-                <div className="flex flex-col sm:flex-row overflow-x-auto scrollbar-none items-stretch sm:items-center justify-between border-b px-4 py-2 sm:py-1.5 shrink-0 bg-muted/30 gap-2">
-                    <div className="flex items-center scrollbar-none -mx-2 px-2">
-                        <TabsList className="h-8 bg-transparent w-full justify-start sm:w-auto">
-                            <TabsTrigger value="sample" className="px-3 text-[10px] sm:text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                                Sample Tests ({sampleTestCases.length})
-                            </TabsTrigger>
-                            <TabsTrigger value="custom" className="px-3 text-[10px] sm:text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                                Custom Tests ({customTestCases.length})
-                            </TabsTrigger>
-                            <TabsTrigger value="results" className="px-3 text-[10px] sm:text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                                Results {results.length > 0 && `(${results.length})`}
-                            </TabsTrigger>
-                            <TabsTrigger value="history" className="px-3 text-[10px] sm:text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                                History
-                            </TabsTrigger>
-                        </TabsList>
-
-                        {onToggleExpand && (
-                            <button
-                                onClick={onToggleExpand}
-                                className="ml-2 hidden sm:flex flex-col items-center justify-center w-6 h-8 rounded bg-zinc-800 hover:bg-zinc-700 transition-colors border border-zinc-700/50 group shrink-0"
-                                title="Toggle Panel Height"
-                            >
-                                <div className="w-0 h-0 border-l-[4px] border-r-[4px] border-b-[5px] border-l-transparent border-r-transparent border-b-zinc-400 group-hover:border-b-zinc-200 mb-0.5" />
-                                <div className="w-3 h-[1px] bg-zinc-700 group-hover:bg-zinc-600" />
-                                <div className="w-0 h-0 border-l-[4px] border-r-[4px] border-t-[5px] border-l-transparent border-r-transparent border-t-zinc-500 group-hover:border-t-zinc-300 mt-0.5" />
-                            </button>
-                        )}
-                    </div>
-
-                    <div className="flex sm:hidden items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between border-b px-3 py-2 sm:px-4 shrink-0 bg-muted/30 gap-x-3 gap-y-2">
+                    <div className="flex min-w-0 flex-1 basis-[240px] items-center gap-2">
+                        <div className="min-w-0 flex-1 overflow-x-auto scrollbar-none">
+                            <TabsList className="h-8 w-max min-w-max bg-transparent justify-start">
+                                <TabsTrigger value="sample" className="px-3 text-[10px] sm:text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                                    Sample Tests ({sampleTestCases.length})
+                                </TabsTrigger>
+                                <TabsTrigger value="custom" className="px-3 text-[10px] sm:text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                                    Custom Tests ({customTestCases.length})
+                                </TabsTrigger>
+                                <TabsTrigger value="results" className="px-3 text-[10px] sm:text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                                    Results {results.length > 0 && `(${results.length})`}
+                                </TabsTrigger>
+                                <TabsTrigger value="history" className="px-3 text-[10px] sm:text-xs data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                                    History
+                                </TabsTrigger>
+                            </TabsList>
+                        </div>
                         {onToggleExpand && (
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                className="h-7 w-7 text-muted-foreground hover:bg-muted"
+                                className="h-8 w-8 shrink-0 text-muted-foreground"
                                 onClick={onToggleExpand}
-                                title="Toggle Panel Height"
+                                title="Resize test panel"
+                                aria-label="Resize test panel"
                             >
-                                <RefreshCw className="h-3 w-3" />
+                                <RefreshCw className="h-3.5 w-3.5" />
                             </Button>
                         )}
                     </div>
 
-                    <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
+                    <div className="ml-auto flex shrink-0 items-center gap-2">
                         {problemId && results.length > 0 && results.every(r => r.verdict === 'AC') && (
                             <Button
                                 asChild
                                 size="sm"
                                 variant="outline"
-                                className="col-span-2 sm:col-span-1 h-9 sm:h-8 text-xs font-bold border-blue-500/30 text-blue-600 hover:bg-blue-500/10 hover:text-blue-600 animate-in zoom-in-95 duration-300"
+                                className="h-8 whitespace-nowrap text-xs font-bold border-primary/30 text-primary hover:bg-primary/10 hover:text-primary animate-in zoom-in-95 duration-300"
                             >
                                 {(() => {
                                     const match = problemId.match(/^(\d+)([a-zA-Z0-9]+)$/) || problemId.match(/^(\d+)-([a-zA-Z0-9]+)$/);
@@ -314,19 +302,19 @@ export function TestCasePanel({
                         )}
                         <Button
                             onClick={() => onRun(customTestCases)}
-                            disabled={isRunning || !problemId}
+                            disabled={isRunning}
                             size="sm"
                             variant="secondary"
-                            className="h-9 sm:h-8 text-xs font-medium pl-3 sm:pl-4"
+                            className="h-8 whitespace-nowrap text-xs font-medium"
                         >
-                            {isRunning ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <Play className="mr-2 h-3.5 w-3.5 fill-current" />}
+                            {isRunning ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <Play className="mr-2 h-3.5 w-3.5 fill-current text-primary" />}
                             Run
                         </Button>
                         <Button
                             onClick={() => onSubmit(customTestCases)}
                             disabled={isRunning || !problemId}
                             size="sm"
-                            className="h-9 sm:h-8 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white"
+                            className="h-8 whitespace-nowrap text-xs font-medium"
                         >
                             <Send className="mr-2 h-3.5 w-3.5" />
                             Submit
