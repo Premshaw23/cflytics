@@ -8,7 +8,6 @@ import { ExternalLink, Tag } from 'lucide-react';
 import { CFProblem } from '@/types';
 import { cn } from "@/lib/utils";
 import { BookmarkButton } from '../problems/BookmarkButton';
-import { NoteDialog } from '../problems/NoteDialog';
 
 interface ProblemCardProps {
     problem: CFProblem;
@@ -31,11 +30,6 @@ export function ProblemCard({ problem, handle = "" }: ProblemCardProps) {
     return (
         <Card className="flex flex-col h-full hover:shadow-md transition-shadow border-border/50 group relative">
             <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                <NoteDialog
-                    handle={handle}
-                    problemId={`${problem.contestId}${problem.index}`}
-                    problemName={problem.name}
-                />
                 <BookmarkButton
                     handle={handle}
                     problemId={`${problem.contestId}${problem.index}`}

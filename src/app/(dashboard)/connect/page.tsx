@@ -190,7 +190,7 @@ export default function ConnectPage() {
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="text-sm text-muted-foreground">
-            Guest mode works without login. Connecting lets you <b>sync bookmarks, notes, and goals</b> across devices.
+            Guest mode works without login. Connecting lets you <b>sync bookmarks across devices</b>.
           </div>
 
           <div className="space-y-2">

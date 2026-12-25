@@ -7,7 +7,6 @@ import {
     ArrowUpDown,
     ArrowUp,
     ArrowDown,
-    Bookmark,
     CheckCircle2,
     Clock,
     CircleDashed,
@@ -26,7 +25,6 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { CFProblem } from "@/types";
 import { BookmarkButton } from "./BookmarkButton";
-import { NoteDialog } from "./NoteDialog";
 
 export interface ProblemTableProps {
     problems: CFProblem[];
@@ -171,11 +169,6 @@ export function ProblemTable({
                                     </TableCell>
                                     <TableCell className="text-right pr-6">
                                         <div className="flex items-center justify-end gap-1">
-                                            <NoteDialog
-                                                handle={handle}
-                                                problemId={`${problem.contestId}${problem.index}`}
-                                                problemName={problem.name}
-                                            />
                                             <BookmarkButton
                                                 handle={handle}
                                                 problemId={`${problem.contestId}${problem.index}`}

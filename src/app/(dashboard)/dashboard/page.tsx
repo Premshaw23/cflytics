@@ -18,7 +18,6 @@ import { UserSearch } from "@/components/dashboard/UserSearch";
 import { useUserData } from "@/lib/hooks/useUserData";
 import { LoadingSpinner, SkeletonLoader } from "@/components/shared/LoadingSpinner";
 import { ErrorState } from "@/components/shared/ErrorState";
-import { GoalProgressSummary } from "@/components/dashboard/GoalProgressSummary";
 import { TopicFocus } from "@/components/dashboard/TopicFocus";
 import { StreakStats } from "@/components/dashboard/StreakStats";
 import { formatIST } from "@/lib/utils/date-utils";
@@ -130,9 +129,7 @@ export default function DashboardOverview() {
                     </CardContent>
                 </Card>
 
-                <div className="lg:col-span-3 space-y-6">
-                    <GoalProgressSummary handle={handle} />
-
+                <div className="lg:col-span-3">
                     <Card className="border-border/50 shadow-sm">
                         <CardHeader className="pb-2">
                             <CardTitle className="text-lg">Weak Topic Analysis</CardTitle>

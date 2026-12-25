@@ -17,7 +17,7 @@ export default function AboutPage() {
             </p>
             <p>
               You can use it in <b className="text-foreground">Guest mode</b> (no login) or connect your handle to sync
-              bookmarks, notes, and goals.
+              bookmarks across devices.
             </p>
             <div className="flex gap-3 pt-2">
               <Button asChild className="font-bold">

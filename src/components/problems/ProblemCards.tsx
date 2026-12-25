@@ -5,10 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { CFProblem } from "@/types";
 import { getRatingColor } from "@/lib/utils/rating-colors";
-import { Trophy, Users, ExternalLink, Bookmark, CheckCircle2, Clock, CircleDashed } from "lucide-react";
+import { Trophy, Users, ExternalLink, CheckCircle2, Clock, CircleDashed } from "lucide-react";
 import Link from "next/link";
 import { BookmarkButton } from "./BookmarkButton";
-import { NoteDialog } from "./NoteDialog";
 
 interface ProblemCardsProps {
     problems: CFProblem[];
@@ -73,11 +72,6 @@ export function ProblemCards({
                                         problemId={problemIdStr}
                                         name={problem.name}
                                         rating={problem.rating}
-                                    />
-                                    <NoteDialog
-                                        handle={handle}
-                                        problemId={problemIdStr}
-                                        problemName={problem.name}
                                     />
                                 </div>
                             </div>

@@ -12,12 +12,12 @@ export default function PrivacyPage() {
           </CardHeader>
           <CardContent className="space-y-4 text-sm text-muted-foreground font-medium leading-relaxed">
             <p>
-              CFlytics can be used without logging in. In guest mode, bookmarks/notes/goals are stored locally in your
-              browser.
+              CFlytics can be used without logging in. In guest mode, bookmarks are stored locally in your browser.
+              Notes and goals saved before those features were removed may remain in local storage.
             </p>
             <p>
-              If you connect your Codeforces handle, CFlytics stores synced data (bookmarks/notes/goals) in the database
-              under your verified handle.
+              If you connect your Codeforces handle, bookmarks and any previously saved notes or goals are stored in
+              the database under your verified handle.
             </p>
             <p>
               Public Codeforces profile data is fetched from the Codeforces API. No passwords are collected.

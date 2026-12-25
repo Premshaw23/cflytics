@@ -11,7 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/compare',
     '/analytics',
     '/bookmarks',
-    '/notes',
     '/settings',
     '/about',
     '/blog',
