@@ -15,6 +15,43 @@ interface ComparisonViewProps {
     user2Submissions?: CFSubmission[];
 }
 
+interface StatRowProps {
+    label: string;
+    val1: number | string;
+    val2: number | string;
+    highlight?: "high" | "low" | "none";
+    format?: (v: number | string) => React.ReactNode;
+}
+
+function StatRow({
+    label,
+    val1,
+    val2,
+    highlight = "high",
+    format = (v) => v,
+}: StatRowProps) {
+    let color1 = "text-foreground";
+    let color2 = "text-foreground";
+
+    if (highlight !== "none" && typeof val1 === "number" && typeof val2 === "number") {
+        if (val1 > val2) {
+            color1 = highlight === "high" ? "text-green-500 font-bold" : "text-red-500";
+            color2 = highlight === "high" ? "text-red-500" : "text-green-500 font-bold";
+        } else if (val2 > val1) {
+            color1 = highlight === "high" ? "text-red-500" : "text-green-500 font-bold";
+            color2 = highlight === "high" ? "text-green-500 font-bold" : "text-red-500";
+        }
+    }
+
+    return (
+        <div className="flex items-center justify-between py-3 border-b border-border/50 last:border-0">
+            <div className={`w-1/3 text-center ${color1}`}>{format(val1)}</div>
+            <div className="w-1/3 text-center text-xs font-bold uppercase text-muted-foreground tracking-wider">{label}</div>
+            <div className={`w-1/3 text-center ${color2}`}>{format(val2)}</div>
+        </div>
+    );
+}
+
 export function ComparisonView({
     user1,
     user2,
@@ -27,41 +64,6 @@ export function ComparisonView({
 
     const u1Solved = getSolvedCount(user1Submissions);
     const u2Solved = getSolvedCount(user2Submissions);
-
-    const StatRow = ({
-        label,
-        val1,
-        val2,
-        highlight = "high", // 'high' means higher is better, 'low' means lower is better
-        format = (v: any) => v
-    }: {
-        label: string,
-        val1: number | string,
-        val2: number | string,
-        highlight?: "high" | "low" | "none",
-        format?: (v: any) => React.ReactNode
-    }) => {
-        let color1 = "text-foreground";
-        let color2 = "text-foreground";
-
-        if (highlight !== "none" && typeof val1 === "number" && typeof val2 === "number") {
-            if (val1 > val2) {
-                color1 = highlight === "high" ? "text-green-500 font-bold" : "text-red-500";
-                color2 = highlight === "high" ? "text-red-500" : "text-green-500 font-bold";
-            } else if (val2 > val1) {
-                color1 = highlight === "high" ? "text-red-500" : "text-green-500 font-bold";
-                color2 = highlight === "high" ? "text-green-500 font-bold" : "text-red-500";
-            }
-        }
-
-        return (
-            <div className="flex items-center justify-between py-3 border-b border-border/50 last:border-0">
-                <div className={`w-1/3 text-center ${color1}`}>{format(val1)}</div>
-                <div className="w-1/3 text-center text-xs font-bold uppercase text-muted-foreground tracking-wider">{label}</div>
-                <div className={`w-1/3 text-center ${color2}`}>{format(val2)}</div>
-            </div>
-        );
-    }
 
     return (
         <div className="grid gap-8">
@@ -111,7 +113,7 @@ export function ComparisonView({
                         val1={user1.registrationTimeSeconds}
                         val2={user2.registrationTimeSeconds}
                         highlight="none"
-                        format={(v) => new Date(v * 1000).getFullYear()}
+                        format={(v) => new Date((typeof v === "number" ? v : Number(v)) * 1000).getFullYear()}
                     />
                 </CardContent>
             </Card>

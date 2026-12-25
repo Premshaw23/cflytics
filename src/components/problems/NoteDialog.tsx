@@ -30,12 +30,6 @@ export function NoteDialog({ handle, problemId, problemName }: NoteDialogProps) 
     const authStatus = useAuth((s) => s.status);
     const isConnected = authStatus === "connected";
 
-    useEffect(() => {
-        if (isOpen && handle && problemId) {
-            fetchNote();
-        }
-    }, [isOpen, handle, problemId]);
-
     const fetchNote = async () => {
         setIsLoading(true);
         try {
@@ -61,6 +55,12 @@ export function NoteDialog({ handle, problemId, problemName }: NoteDialogProps) 
             setIsLoading(false);
         }
     };
+
+    useEffect(() => {
+        if (isOpen && handle && problemId) {
+            fetchNote();
+        }
+    }, [isOpen, handle, problemId]);
 
     const saveNote = async () => {
         setIsSaving(true);

@@ -37,16 +37,6 @@ export default function NotesClient() {
         setHandle(saved || "");
     }, []);
 
-    useEffect(() => {
-        if (authStatus === "loading") return;
-        const effectiveHandle = isConnected ? (authUser?.handle ?? "") : (handle ?? "");
-        if (!effectiveHandle) {
-            setIsLoading(false);
-            return;
-        }
-        fetchNotes(effectiveHandle);
-    }, [authStatus, isConnected, authUser?.handle, handle]);
-
     const fetchNotes = async (effectiveHandle: string) => {
         setIsLoading(true);
         setIsError(false);
@@ -66,6 +56,16 @@ export default function NotesClient() {
             setIsLoading(false);
         }
     };
+
+    useEffect(() => {
+        if (authStatus === "loading") return;
+        const effectiveHandle = isConnected ? (authUser?.handle ?? "") : (handle ?? "");
+        if (!effectiveHandle) {
+            setIsLoading(false);
+            return;
+        }
+        fetchNotes(effectiveHandle);
+    }, [authStatus, isConnected, authUser?.handle, handle]);
 
     const filteredNotes = notes.filter(note =>
         note.problemId.toLowerCase().includes(searchQuery.toLowerCase()) ||
