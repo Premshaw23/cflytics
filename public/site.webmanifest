@@ -28,20 +28,20 @@
             "type": "image/png"
         }
     ],
-    "theme_color": "#09090b",
-    "background_color": "#09090b",
+    "theme_color": "#087f70",
+    "background_color": "#f7f8f5",
     "display": "standalone",
     "orientation": "portrait",
     "screenshots": [
         {
-            "src": "/og.png",
+            "src": "/og-cflytics.png",
             "sizes": "1024x1024",
             "type": "image/png",
             "form_factor": "wide",
             "label": "Codey Dashboard Overview"
         },
         {
-            "src": "/poster.png",
+            "src": "/brand-icon.png",
             "sizes": "986x986",
             "type": "image/png",
             "label": "Analyze Your Performance"
