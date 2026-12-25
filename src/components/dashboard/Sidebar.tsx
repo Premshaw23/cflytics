@@ -22,14 +22,14 @@ export function Sidebar() {
         <motion.nav
             initial={false}
             animate={{ width: isCollapsed ? 80 : 260 }}
-            className="hidden lg:flex flex-col h-screen border-r border-zinc-200 dark:border-white/5 bg-white dark:bg-zinc-950 z-50 shrink-0 relative overflow-hidden"
+            className="hidden lg:flex flex-col h-screen border-r border-border bg-background z-50 shrink-0 relative overflow-hidden"
         >
             {/* Header / Logo Area */}
             <div className="h-auto py-4 flex items-center px-6 shrink-0">
                 <Link href="/" className="flex items-center gap-4 group">
                     <div className="w-10 h-10 bg-white rounded-2xl flex items-center justify-center shrink-0 shadow-2xl shadow-zinc-900/10 dark:shadow-white/10 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 ease-out">
                         <Image
-                            src="/logo.png"
+                            src="/brand-icon.png"
                             alt="CFlytics Logo"
                             width={42}
                             height={42}
@@ -63,8 +63,8 @@ export function Sidebar() {
                             className={cn(
                                 "flex items-center px-3 py-3 rounded-xl transition-all duration-300 group relative",
                                 isActive
-                                    ? "bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 shadow-[0_0_20px_rgba(0,0,0,0.1)] dark:shadow-[0_0_20px_rgba(255,255,255,0.05)]"
-                                    : "text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-white"
+                                    ? "bg-primary text-primary-foreground shadow-sm"
+                                    : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                             )}
                         >
                             <div className="flex items-center justify-center w-6 h-6 shrink-0">
@@ -104,8 +104,8 @@ export function Sidebar() {
                     className={cn(
                         "flex items-center px-3 py-3 rounded-xl transition-all group relative",
                         pathname === "/settings"
-                            ? "bg-zinc-900 dark:bg-zinc-900 text-white"
-                            : "text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-white"
+                            ? "bg-primary text-primary-foreground"
+                            : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                     )}
                 >
                     <div className="flex items-center justify-center w-6 h-6 shrink-0">
@@ -121,7 +121,7 @@ export function Sidebar() {
 
                 <button
                     onClick={() => setIsCollapsed(!isCollapsed)}
-                    className="flex items-center w-full px-3 py-3 rounded-xl text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-white transition-all group"
+                    className="flex items-center w-full px-3 py-3 rounded-xl text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-all group"
                 >
                     <div className="flex items-center justify-center w-6 h-6 shrink-0">
                         {isCollapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}

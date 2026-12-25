@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Bell, User } from "lucide-react";
+import { Search, User } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
@@ -23,7 +23,6 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/store/useAuth";
 import { useEffect } from "react";
-import { toast } from "sonner";
 
 export function Header() {
     const [search, setSearch] = useState("");
@@ -105,7 +104,7 @@ export function Header() {
                                             "flex items-center space-x-3 px-3 py-3 rounded-lg transition-all",
                                             isActive
                                                 ? "bg-primary text-primary-foreground"
-                                                : "text-muted-foreground hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-foreground"
+                                                : "text-muted-foreground hover:bg-muted hover:text-foreground"
                                         )}
                                     >
                                         <item.icon className="w-5 h-5" />
@@ -127,7 +126,7 @@ export function Header() {
                         id="header-search"
                         type="text"
                         placeholder="Search handle..."
-                        className="pl-10 h-10 w-full bg-zinc-100/50 dark:bg-zinc-800/50 border-none transition-all focus-visible:ring-2 focus-visible:ring-primary/20"
+                        className="pl-10 h-10 w-full bg-muted/70 border-none transition-all focus-visible:ring-2 focus-visible:ring-primary/20"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
@@ -147,26 +146,15 @@ export function Header() {
                             onClick={backToMyHandle}
                             title={`Back to your handle (@${connectedHandle})`}
                         >
-                            Back to @${connectedHandle}
+                            Back to @{connectedHandle}
                         </Button>
                     </div>
                 )}
                 <ThemeToggle />
 
-                <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-9 w-9 border-border/50 relative"
-                    onClick={() => toast.message("Notifications coming soon")}
-                    title="Notifications (coming soon)"
-                >
-                    <Bell className="h-[1.2rem] w-[1.2rem]" />
-                    <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-background" />
-                </Button>
-
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="relative h-9 w-9 rounded-full bg-zinc-100 dark:bg-zinc-800 border-border/50">
+                        <Button variant="ghost" className="relative h-9 w-9 rounded-full bg-muted border-border/50">
                             <User className="h-5 w-5" />
                         </Button>
                     </DropdownMenuTrigger>
