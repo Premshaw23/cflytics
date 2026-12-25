@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: "#087f70",
 };
 
 export const metadata: Metadata = {
@@ -66,8 +66,8 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: "/brand-icon.png", sizes: "512x512", type: "image/png" },
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon.png", type: "image/png" },
     ],
     apple: "/apple-touch-icon.png",
   },
@@ -130,7 +130,7 @@ export default function RootLayout({
                   "@type": "Organization",
                   "name": "CFlytics",
                   "url": "https://www.cflytics.in",
-                  "logo": "https://www.cflytics.in/logo.png",
+                  "logo": "https://www.cflytics.in/brand-icon.png",
                   "sameAs": [
                     "https://www.linkedin.com/company/cflytics",
                     "https://twitter.com/cflytics"
