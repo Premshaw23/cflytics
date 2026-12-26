@@ -1,125 +1,120 @@
-# <img src="./public/logo.svg" alt="CFlytics Hero Banner" width="100%"/>
+![CFlytics banner](./public/og-cflytics.png)
 
-# 🤖 CFlytics - The Ultimate Codeforces Dashboard & Analytics Platform
+# CFlytics
 
 [![CI](https://github.com/premshaw23/cflytics/actions/workflows/ci.yml/badge.svg)](https://github.com/premshaw23/cflytics/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Next.js](https://img.shields.io/badge/Next.js-15+-black?logo=next.js)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.0-38B2AC?logo=tailwind-css)](https://tailwindcss.com/)
 [![Prisma](https://img.shields.io/badge/Prisma-6.0-2D3748?logo=prisma)](https://www.prisma.io/)
 
-**CFlytics** is a premium, high-performance analytics and tracking platform designed specifically for Codeforces competitive programmers. It transforms raw data into actionable insights, helping you identify weaknesses, track progress, and sharpen your skills. 
+CFlytics is a Codeforces analytics and practice platform. It helps competitive programmers track their progress, identify topics to improve, explore problems, and compare their performance with other users.
 
----
+**Live:** [cflytics.in](https://www.cflytics.in)
 
-## ✨ Key Features
+## Features
 
-### 📊 Advanced Analytics & Insights
-- **Rating Projections**: Visualise your future rating trends based on current performance.
-- **Weakness Identification**: Automatically identifies tags and difficulty levels where you struggle.
-- **Contest Performance**: Detailed breakdown of your performance in every Codeforces contest.
+### Analytics and contest tracking
+- View rating history, rating projections, submission statistics, and practice streaks.
+- Identify weaker topics and difficulty ranges.
+- Track upcoming contests and review past contest performance.
 
-### 💻 Integrated Online Compiler (IDE)
-- **Multi-Language Support**: Code in C++, Python, Java, and more with full syntax highlighting.
-- **Real-time Sync**: Your code is safely synced to local storage as you type.
-- **Sample Testing**: Run against sample test cases officially provided by Codeforces.
-- **Custom Test Cases**: Add your own test cases to edge-case your solutions.
-- **Auto-Formatting**: Keep your code clean with one-click Prettier/Monaco formatting.
+### Problem explorer
+- Browse and filter Codeforces problems by rating, tags, and solved status.
+- Find problems recommended for your current rating.
+- Bookmark problems for later practice.
 
-### 🔍 Smart Problem Explorer
-- **8000+ Problems**: Browse the entire Codeforces problem set.
-- **Advanced Filtering**: Filter by tags, rating ranges, and solved status.
-- **Intelligent Caching**: Lightning-fast search powered by Redis and Prisma.
+### Online compiler
+- Write code in C++, Python, Java, JavaScript, Go, and Rust using Monaco Editor.
+- Run Codeforces sample cases or custom test cases through Judge0.
+- Save code locally, format it, and share solutions.
 
-### 👥 Social & Comparison
-- **User Comparison**: Compare your stats side-by-side with friends or top programmers.
-- **Sharing**: Generate shareable links for your solutions and dashboard views.
+### Profile comparison
+- Compare ratings, activity, and solved problems for two Codeforces profiles.
 
----
-
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 | :--- | :--- |
-| **Framework** | [Next.js 15+](https://nextjs.org/) (App Router) |
-| **Language** | [TypeScript](https://www.typescriptlang.org/) |
-| **Database** | [Prisma](https://www.prisma.io/) with [PostgreSQL (Neon)](https://neon.tech/) |
-| **Caching** | [Redis](https://upstash.com/) (ioredis) |
-| **UI/UX** | [Tailwind CSS 4](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/), [Framer Motion](https://www.framer.com/motion/) |
-| **State Management** | [React Query](https://tanstack.com/query/latest) & [Zustand](https://docs.pmnd.rs/zustand/) |
-| **Editor** | [Monaco Editor](https://microsoft.github.io/monaco-editor/) |
+| Framework | [Next.js 16](https://nextjs.org/) (App Router), React |
+| Language | [TypeScript](https://www.typescriptlang.org/) |
+| Database | [PostgreSQL](https://www.postgresql.org/), [Prisma](https://www.prisma.io/) |
+| Caching | [Redis](https://redis.io/) |
+| UI | [Tailwind CSS 4](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/), [Framer Motion](https://www.framer.com/motion/) |
+| State Management | [React Query](https://tanstack.com/query/latest), [Zustand](https://docs.pmnd.rs/zustand/) |
+| Code Editor and Execution | [Monaco Editor](https://microsoft.github.io/monaco-editor/), [Judge0](https://judge0.com/) |
 
----
+## Getting Started
 
-## 🚀 Quick Start
+### Prerequisites
 
-### 1. Prerequisite
 - Node.js 20+
-- A PostgreSQL database (Neon recommended)
-- (Optional) Redis server
+- PostgreSQL database
+- Redis (optional, for caching)
+- Judge0 instance (for code execution)
 
-### 2. Installation
+### 1. Clone and install
+
 ```bash
-# Clone the repository
 git clone https://github.com/premshaw23/cflytics.git
 cd cflytics
-
-# Install dependencies
 npm install
 ```
 
-### 3. Environment Setup
-Copy `.env.example` to `.env` and fill in your credentials:
-```bash
+### 2. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
 DATABASE_URL="your_postgresql_url"
-REDIS_URL="your_redis_url"
-CF_API_KEY="your_api_key"
-CF_API_SECRET="your_api_secret"
+REDIS_URL="redis://localhost:6379"
+CF_API_KEY="your_codeforces_api_key"
+CF_API_SECRET="your_codeforces_api_secret"
+CFLYTICS_SESSION_PASSWORD="your_random_session_secret_at_least_32_characters"
+JUDGE0_API_URL="http://127.0.0.1:2358"
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
 ```
 
-### 4. Database Initialization
+Use your own database URL and Codeforces API credentials. Set a unique random session password, and omit `REDIS_URL` if you are not running Redis. Configure `JUDGE0_API_URL` to point to your Judge0 instance.
+
+### 3. Initialize the database
+
 ```bash
 npx prisma generate
 npx prisma db push
 ```
 
-### 5. Launch
+### 4. Run locally
+
 ```bash
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) to see CFlytics in action!
 
----
+Open [http://localhost:3000](http://localhost:3000).
 
-## 📖 Documentation
+### 5. Run checks
 
-Detailed documentation can be found in the [docs/](./docs) directory:
-- [🚀 Scraper Architecture](./docs/SCRAPER_SOLUTION.md)
-- [🔧 Troubleshooting Guide](./docs/TROUBLESHOOTING.md)
-- [✅ Verification Protocols](./docs/VERIFICATION.md)
-- [📅 Project Roadmap](./docs/cflytics-weekwise-plan.md)
+```bash
+npm run lint
+npm test
+npm run build
+```
 
----
+## Documentation
 
-## 🤝 Contributing
+- [Scraper architecture](./docs/SCRAPER_SOLUTION.md)
+- [Troubleshooting](./docs/TROUBLESHOOTING.md)
+- [Verification protocols](./docs/VERIFICATION.md)
+- [Project roadmap](./docs/cflytics-weekwise-plan.md)
 
-We love contributions! Please see our [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines on how to get started.
+## Contributing
 
----
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidelines. Report bugs or suggest improvements through [GitHub Issues](https://github.com/premshaw23/cflytics/issues).
 
-## 📝 License
+## License
 
-This project is licensed under the **MIT License**. See the [LICENSE](./LICENSE) file for details.
+Licensed under the [MIT License](./LICENSE).
 
----
+## Contact
 
-## 📧 Connect
-
-Developed with ❤️ for the CP community.
-- **GitHub Issues**: [Report a bug](https://github.com/premshaw23/cflytics/issues)
-- **Email**: shawprem217@gmail.com
-
----
-<p align="center">
-  <i>"Analyze. Optimize. Dominate."</i>
-</p>
+Prem Shaw | [GitHub](https://github.com/Premshaw23) | [Email](mailto:shawprem217@gmail.com)
