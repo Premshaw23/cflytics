@@ -23,14 +23,13 @@ interface ExecutionRequest {
   memoryLimit?: number // MB
 }
 
-// Utility to decode base64 from Judge0
 function decode(str: string | null): string {
   if (!str) return ''
-  try {
-    return Buffer.from(str, 'base64').toString('utf-8')
-  } catch (e) {
-    return str
-  }
+  return Buffer.from(str, 'base64').toString('utf-8')
+}
+
+function normalizeOutput(output: string): string {
+  return output.trim().split(/\s+/).join(' ')
 }
 
 export async function POST(request: NextRequest) {
@@ -42,16 +41,26 @@ export async function POST(request: NextRequest) {
     if (!languageId) {
       return NextResponse.json({ error: 'Unsupported language' }, { status: 400 })
     }
+    if (typeof code !== 'string' || !code.trim()) {
+      return NextResponse.json({ error: 'Code is required' }, { status: 400 })
+    }
+    if (
+      !Array.isArray(testCases) ||
+      testCases.length === 0 ||
+      testCases.some(testCase =>
+        !testCase ||
+        typeof testCase.input !== 'string' ||
+        typeof testCase.expectedOutput !== 'string'
+      )
+    ) {
+      return NextResponse.json({ error: 'At least one valid test case is required' }, { status: 400 })
+    }
 
-    // Process test cases
     const results = await Promise.all(
       testCases.map(async (testCase, index) => {
         try {
-          // Submit code execution with retries
           let submitResponse;
-          let retries = 2;
-          
-          while (retries >= 0) {
+          for (let attempt = 0; attempt < 3; attempt++) {
             try {
               submitResponse = await fetch(`${JUDGE0_URL}/submissions?base64_encoded=true`, {
                 method: 'POST',
@@ -60,64 +69,74 @@ export async function POST(request: NextRequest) {
                   source_code: Buffer.from(code).toString('base64'),
                   language_id: languageId,
                   stdin: Buffer.from(testCase.input).toString('base64'),
-                  expected_output: Buffer.from(testCase.expectedOutput).toString('base64'),
                   cpu_time_limit: timeLimit,
                   memory_limit: memoryLimit * 1024,
                   compiler_options: language === 'cpp' ? '-std=c++20' : undefined,
                 }),
               });
               if (submitResponse.ok) break;
-            } catch (e) {
-              if (retries === 0) throw e;
+              if (attempt === 2) {
+                throw new Error(`Judge0 submission failed (${submitResponse.status})`)
+              }
+            } catch (error) {
+              if (attempt === 2) throw error
             }
-            retries--;
-            await new Promise(r => setTimeout(r, 1000));
+            await new Promise(resolve => setTimeout(resolve, 1000))
           }
 
           if (!submitResponse || !submitResponse.ok) {
-            throw new Error(`Judge0 unreachable (${submitResponse?.status || 'Timeout'})`)
+            throw new Error(`Judge0 submission failed (${submitResponse?.status || 'no response'})`)
           }
 
           const { token } = await submitResponse.json()
+          if (typeof token !== 'string' || !token) {
+            throw new Error('Judge0 did not return a submission token')
+          }
 
-          // Poll for result
           let result
           let attempts = 0
-          const maxAttempts = 30 // Reduced for Vercel efficiency (15s total)
+          const maxAttempts = 30
           
           while (attempts < maxAttempts) {
-            const res = await fetch(`${JUDGE0_URL}/submissions/${token}?base64_encoded=true&fields=*`)
+            const res = await fetch(`${JUDGE0_URL}/submissions/${encodeURIComponent(token)}?base64_encoded=true&fields=*`)
+            if (!res.ok) {
+              throw new Error(`Judge0 result request failed (${res.status})`)
+            }
             result = await res.json()
             if (result.status && result.status.id > 2) break
-            await new Promise(r => setTimeout(r, 500))
+            await new Promise(resolve => setTimeout(resolve, 500))
             attempts++
           }
 
           if (!result || !result.status || result.status.id <= 2) {
             return {
               testCase: index + 1,
-              verdict: 'TLE',
+              verdict: 'IE',
               actualOutput: 'System timeout waiting for Judge0',
               error: 'The execution took too long or the server is busy.'
             }
           }
 
-          // Decode all outputs
           const stdout = decode(result.stdout)
           const stderr = decode(result.stderr)
-          const compile_output = decode(result.compile_output)
+          const compileOutput = decode(result.compile_output)
           const message = decode(result.message)
+          const statusVerdict = getVerdict(result.status.id)
+          const verdict = statusVerdict === 'AC' &&
+            normalizeOutput(stdout) !== normalizeOutput(testCase.expectedOutput)
+              ? 'WA'
+              : statusVerdict
 
           return {
             testCase: index + 1,
-            verdict: getVerdict(result.status.id),
+            verdict,
             input: testCase.input,
             expectedOutput: testCase.expectedOutput,
-            actualOutput: stdout || stderr || compile_output || 'No output',
+            actualOutput: stdout || stderr || compileOutput || 'No output',
             runtime: parseFloat(result.time) || 0,
             memory: result.memory || 0,
             statusId: result.status.id,
-            compilationError: result.status.id === 6 ? compile_output : null,
+            compilationError: result.status.id === 6 ? compileOutput : null,
             message: message || (result.status.id > 3 ? result.status.description : null)
           }
         } catch (error) {
@@ -162,6 +181,10 @@ function getVerdict(statusId: number): string {
     12: 'RE',   // Runtime Error (Other)
     13: 'IE',   // Internal Error
     14: 'IE',   // Exec Format Error
+    15: 'MLE',  // Memory Limit Exceeded
+    16: 'OLE',  // Output Limit Exceeded
+    17: 'RE',   // Runtime Error (SIGKILL)
+    18: 'TLE',  // Runtime Error (SIGXCPU)
   }
   return verdicts[statusId] || 'UNKNOWN'
 }

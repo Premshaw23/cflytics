@@ -258,7 +258,12 @@ function CompilerContent() {
 
             if (data.success) {
                 setResults(data.results);
-                if (data.summary && data.summary.allPassed) {
+                const executionError = data.results.find((result: any) =>
+                    result.verdict === 'IE' || result.verdict === 'UNKNOWN'
+                )
+                if (executionError) {
+                    toast.error(executionError.error || executionError.message || 'The execution service failed.')
+                } else if (data.summary && data.summary.allPassed) {
                     toast.success(`Passed all ${data.summary.totalTests} test cases!`);
                 } else if (data.summary) {
                     toast.error(`Passed ${data.summary.passed}/${data.summary.totalTests} test cases.`);
@@ -290,6 +295,10 @@ function CompilerContent() {
 
         const runResults = await handleRunCode(customCases)
         if (!runResults || runResults.length === 0) return
+
+        if (runResults.some(r => r.verdict === 'IE' || r.verdict === 'UNKNOWN')) {
+            return
+        }
 
         const testsTotal = runResults.length
         const testsPassed = runResults.filter(r => r.verdict === 'AC').length
