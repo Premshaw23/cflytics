@@ -22,4 +22,28 @@ describe("TestCasePanel", () => {
         expect(onRun).toHaveBeenCalledWith([{ input: "", expectedOutput: "" }]);
         expect(screen.getByRole("button", { name: "Submit" })).toBeDisabled();
     });
+
+    it("shows execution service errors in the results panel", () => {
+        render(
+            <TestCasePanel
+                problemId={null}
+                results={[{
+                    testCase: 1,
+                    verdict: "IE",
+                    input: "",
+                    expectedOutput: "YES",
+                    actualOutput: "System Error",
+                    runtime: 0,
+                    memory: 0,
+                    error: "Judge0 submission failed (502 Bad Gateway)",
+                }]}
+                onRun={vi.fn()}
+                onSubmit={vi.fn()}
+                isRunning={false}
+                onRestoreCode={vi.fn()}
+            />
+        );
+
+        expect(screen.getByRole("alert")).toHaveTextContent("Judge0 submission failed (502 Bad Gateway)");
+    });
 });

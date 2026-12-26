@@ -76,7 +76,8 @@ export async function POST(request: NextRequest) {
               });
               if (submitResponse.ok) break;
               if (attempt === 2) {
-                throw new Error(`Judge0 submission failed (${submitResponse.status})`)
+                const statusText = submitResponse.statusText ? ` ${submitResponse.statusText}` : ''
+                throw new Error(`Judge0 submission failed (${submitResponse.status}${statusText})`)
               }
             } catch (error) {
               if (attempt === 2) throw error
@@ -100,7 +101,8 @@ export async function POST(request: NextRequest) {
           while (attempts < maxAttempts) {
             const res = await fetch(`${JUDGE0_URL}/submissions/${encodeURIComponent(token)}?base64_encoded=true&fields=*`)
             if (!res.ok) {
-              throw new Error(`Judge0 result request failed (${res.status})`)
+              const statusText = res.statusText ? ` ${res.statusText}` : ''
+              throw new Error(`Judge0 result request failed (${res.status}${statusText})`)
             }
             result = await res.json()
             if (result.status && result.status.id > 2) break
@@ -144,6 +146,8 @@ export async function POST(request: NextRequest) {
           return {
             testCase: index + 1,
             verdict: 'IE',
+            input: testCase.input,
+            expectedOutput: testCase.expectedOutput,
             actualOutput: 'System Error',
             error: error instanceof Error ? error.message : 'Unknown'
           }

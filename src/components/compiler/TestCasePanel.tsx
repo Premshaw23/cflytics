@@ -510,6 +510,16 @@ export function TestCasePanel({
                                                         </div>
                                                     </div>
 
+                                                    {result.error && (
+                                                        <div
+                                                            role="alert"
+                                                            className="mx-6 mb-5 flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs text-destructive"
+                                                        >
+                                                            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                                            <span className="whitespace-pre-wrap">{result.error}</span>
+                                                        </div>
+                                                    )}
+
                                                     {/* Metrics Footer */}
                                                     <div className="mt-6 pt-4 border-t border-border/40 flex items-center justify-between">
                                                         <div className="flex gap-6">
