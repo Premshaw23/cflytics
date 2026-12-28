@@ -12,16 +12,17 @@ interface StreakStatsProps {
 
 export function StreakStats({ submissions, isLoading }: StreakStatsProps) {
     const streaks = useMemo(() => {
-        if (!submissions || submissions.length === 0) return { current: 0, longest: 0 };
+        if (!submissions || submissions.length === 0) return { current: 0, longest: 0, recentSolves: 0 };
 
         const solveDates = new Set<string>();
-        distinctOfficialSolves(submissions).forEach(sub => {
+        const solves = distinctOfficialSolves(submissions);
+        solves.forEach(sub => {
             solveDates.add(new Date(sub.creationTimeSeconds * 1000).toDateString());
         });
 
         const sortedDates = Array.from(solveDates).map(d => new Date(d)).sort((a, b) => b.getTime() - a.getTime());
 
-        if (sortedDates.length === 0) return { current: 0, longest: 0 };
+        if (sortedDates.length === 0) return { current: 0, longest: 0, recentSolves: 0 };
 
         // Current Streak
         let current = 0;
@@ -67,7 +68,10 @@ export function StreakStats({ submissions, isLoading }: StreakStatsProps) {
             longest = Math.max(longest, tempLongest);
         }
 
-        return { current, longest };
+        const cutoff = new Date(today);
+        cutoff.setDate(cutoff.getDate() - 29);
+        const recentSolves = solves.filter(sub => sub.creationTimeSeconds * 1000 >= cutoff.getTime()).length;
+        return { current, longest, recentSolves };
     }, [submissions]);
 
     return (
@@ -97,7 +101,7 @@ export function StreakStats({ submissions, isLoading }: StreakStatsProps) {
                     <Zap className="w-4 h-4 text-yellow-500" />
                     <span className="text-[10px] font-bold uppercase tracking-wider">Solving Speed</span>
                 </div>
-                <span className="text-xs font-bold">{(distinctOfficialSolves(submissions).filter(s => Date.now() - s.creationTimeSeconds * 1000 <= 30 * 86400000).length / 30).toFixed(1)} problems/day (avg)</span>
+                <span className="text-xs font-bold">{(streaks.recentSolves / 30).toFixed(1)} problems/day (avg)</span>
             </div>
         </div>
     );
