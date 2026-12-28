@@ -15,6 +15,8 @@ interface ProblemCardsProps {
     handle: string;
     solvedIds?: string[];
     attemptedIds?: string[];
+    passedPracticeIds?: string[];
+    officialUnavailable?: boolean;
 }
 
 export function ProblemCards({
@@ -22,7 +24,9 @@ export function ProblemCards({
     isLoading,
     handle,
     solvedIds = [],
-    attemptedIds = []
+    attemptedIds = [],
+    passedPracticeIds = [],
+    officialUnavailable = false
 }: ProblemCardsProps) {
     if (isLoading) {
         return (
@@ -59,11 +63,11 @@ export function ProblemCards({
                                             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                                         </div>
                                     ) : attemptedIds.includes(problemIdStr) ? (
-                                        <div className="bg-amber-500/10 p-1 rounded-full border border-amber-500/20 mr-1" title="Attempted">
+                                        <div className="bg-amber-500/10 p-1 rounded-full border border-amber-500/20 mr-1" title={passedPracticeIds.includes(problemIdStr) ? "Passed local tests" : "Attempted"}>
                                             <Clock className="w-4 h-4 text-amber-500" />
                                         </div>
                                     ) : (
-                                        <div className="bg-muted/30 p-1 rounded-full border border-border/50 mr-1 opacity-20" title="Unattempted">
+                                        <div className="bg-muted/30 p-1 rounded-full border border-border/50 mr-1 opacity-20" title={officialUnavailable ? "Codeforces status unavailable" : "Unattempted"}>
                                             <CircleDashed className="w-4 h-4 text-muted-foreground" />
                                         </div>
                                     )}

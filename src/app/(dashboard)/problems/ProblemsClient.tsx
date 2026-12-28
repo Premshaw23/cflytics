@@ -42,7 +42,8 @@ export default function ProblemsClient() {
     }, []);
 
     const { data, isLoading, isError, refetch } = useProblems({ tags: filters.tags });
-    const { data: statusData } = useUserProblemStatus();
+    const { data: statusData, isError: statusError } = useUserProblemStatus();
+    const officialUnavailable = statusError || statusData?.officialHistoryAvailable === false;
 
     const filteredProblems = useMemo(() => {
         if (!data?.problems) return [];
@@ -69,7 +70,7 @@ export default function ProblemsClient() {
                 matchesStatus = attemptedIds.has(problemId) && !solvedIds.has(problemId);
             } else if (filters.status === 'unsolved') {
                 // Never even touched/submitted
-                matchesStatus = !attemptedIds.has(problemId);
+                matchesStatus = !officialUnavailable && !attemptedIds.has(problemId) && !solvedIds.has(problemId);
             }
 
             // Division filtering
@@ -120,7 +121,7 @@ export default function ProblemsClient() {
         }
 
         return result;
-    }, [data, filters, sortConfig]);
+    }, [data, filters, sortConfig, statusData, officialUnavailable]);
 
     const paginatedProblems = useMemo(() => {
         const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -175,6 +176,7 @@ export default function ProblemsClient() {
                 </div>
             </div>
 
+            {officialUnavailable && <p role="status" className="text-sm text-muted-foreground">Codeforces status unavailable. Local attempts may still be shown.</p>}
             <ProblemFilter
                 filters={filters}
                 onChange={(newFilters) => {
@@ -192,6 +194,8 @@ export default function ProblemsClient() {
                     handle={handle}
                     solvedIds={statusData?.solvedIds || []}
                     attemptedIds={statusData?.attemptedIds || []}
+                    passedPracticeIds={statusData?.passedPracticeIds || []}
+                    officialUnavailable={officialUnavailable}
                 />
             ) : (
                 <ProblemCards
@@ -200,6 +204,8 @@ export default function ProblemsClient() {
                     handle={handle}
                     solvedIds={statusData?.solvedIds || []}
                     attemptedIds={statusData?.attemptedIds || []}
+                    passedPracticeIds={statusData?.passedPracticeIds || []}
+                    officialUnavailable={officialUnavailable}
                 />
             )}
 

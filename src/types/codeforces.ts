@@ -81,3 +81,12 @@ export interface CFContest {
   city?: string;
   season?: string;
 }
+
+export type OfficialSubmission = CFSubmission & { source: "codeforces" };
+export type PracticeSubmission = Omit<CFSubmission, "id"> & { id: string; source: "local" };
+export type SubmissionHistoryEntry = OfficialSubmission | PracticeSubmission;
+
+export interface SubmissionHistoryResponse {
+  submissions: SubmissionHistoryEntry[];
+  officialHistoryAvailable: boolean;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { distinctOfficialSolves } from "@/lib/utils/solves";
 import React, { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +16,7 @@ interface AchievementsProps {
 
 export function Achievements({ submissions, rating = 0, maxRating = 0 }: AchievementsProps) {
     const solvedCount = useMemo(() =>
-        new Set(submissions.filter(s => s.verdict === "OK").map(s => `${s.problem.contestId}-${s.problem.index}`)).size
+        distinctOfficialSolves(submissions).length
         , [submissions]);
 
     const achievements = useMemo(() => {

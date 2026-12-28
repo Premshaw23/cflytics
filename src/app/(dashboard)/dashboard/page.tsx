@@ -1,5 +1,6 @@
 "use client";
 
+import { distinctOfficialSolves } from "@/lib/utils/solves";
 import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
@@ -40,11 +41,11 @@ export default function DashboardOverview() {
         handle: handle || ""
     });
 
-    if (userInfo.isError) {
-        return <ErrorState onRetry={() => window.location.reload()} />;
+    if (userInfo.isError || userStatus.isError) {
+        return <ErrorState message="Codeforces history or profile could not be loaded. Please try again." onRetry={() => window.location.reload()} />;
     }
 
-    const solvedCount = userStatus.data?.filter(s => s.verdict === "OK").length || 0;
+    const solvedCount = distinctOfficialSolves(userStatus.data || []).length;
     const currentRating = userInfo.data?.rating || 0;
     const maxRating = userInfo.data?.maxRating || 0;
     const rank = userInfo.data?.rank || "N/A";
@@ -159,7 +160,7 @@ export default function DashboardOverview() {
                             {isLoading ? (
                                 Array.from({ length: 5 }).map((_, i) => <SkeletonLoader key={i} className="h-14 w-full" />)
                             ) : (
-                                userStatus.data?.filter(s => s.verdict === "OK").slice(0, 5).map((s, i) => (
+                                distinctOfficialSolves(userStatus.data || []).slice(0, 5).map((s, i) => (
                                     <div key={i} className="flex flex-col gap-2 p-4 rounded-xl bg-zinc-100/30 dark:bg-zinc-800/30 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all border border-border/50 hover:border-primary/30 group">
                                         <div className="flex items-center justify-between">
                                             <div className="space-y-1">

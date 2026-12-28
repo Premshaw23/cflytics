@@ -1,5 +1,6 @@
 "use client";
 
+import { distinctOfficialSolves } from "@/lib/utils/solves";
 import { useMemo } from "react";
 import {
     ScatterChart,
@@ -21,8 +22,8 @@ interface DifficultyChartProps {
 
 export function DifficultyChart({ submissions }: DifficultyChartProps) {
     const data = useMemo(() => {
-        return submissions
-            .filter(s => s.verdict === "OK" && s.problem.rating)
+        return distinctOfficialSolves(submissions)
+            .filter(s => s.problem.rating)
             .map(s => ({
                 x: s.creationTimeSeconds * 1000,
                 y: s.problem.rating || 0,

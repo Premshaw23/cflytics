@@ -20,11 +20,12 @@ export default function ProfilePage() {
     const handle = params.handle as string;
     const { userInfo, userStatus, ratingHistory, isLoading } = useUserData({ handle });
 
-    if (userInfo.isError || (!isLoading && !userInfo.data)) {
+    if (userInfo.isError || userStatus.isError || (!isLoading && !userInfo.data)) {
         return (
             <ErrorState
-                title="User not found"
-                message={`We couldn't find a Codeforces user with handle "${handle}".`}
+                title={userStatus.isError ? "Codeforces history unavailable" : "User not found"}
+                message={userStatus.isError ? "Could not load official submissions. Please try again." : `We couldn't find a Codeforces user with handle "${handle}".`}
+                onRetry={() => userStatus.isError ? userStatus.refetch() : window.location.reload()}
             />
         );
     }

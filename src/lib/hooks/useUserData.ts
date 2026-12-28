@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { CFUser, CFSubmission, CFRatingChange } from "@/types";
+import { useMemo } from "react";
+import { CFUser, CFRatingChange, SubmissionHistoryResponse, OfficialSubmission } from "@/types";
 
 interface UseUserDataProps {
   handle: string;
@@ -45,8 +46,8 @@ export function useUserData({ handle, enabled = true }: UseUserDataProps) {
   // Fetch submissions (user status)
   const userStatus = useQuery({
     queryKey: ["user", "status", handle],
-    queryFn: async (): Promise<CFSubmission[]> => {
-      const response = await fetch(`/api/analytics/submissions?handle=${handle}`);
+    queryFn: async (): Promise<SubmissionHistoryResponse> => {
+      const response = await fetch(`/api/analytics/submissions?handle=${encodeURIComponent(handle)}`);
       if (!response.ok) throw new Error("Failed to fetch submissions");
       return response.json();
     },
@@ -58,6 +59,11 @@ export function useUserData({ handle, enabled = true }: UseUserDataProps) {
       return parseInt(saved) * 60 * 1000;
     })(),
   });
+
+  const officialSubmissions = useMemo(() => userStatus.data?.officialHistoryAvailable
+    ? userStatus.data.submissions.filter((sub): sub is OfficialSubmission => sub.source === "codeforces")
+    : undefined, [userStatus.data]);
+  const officialHistoryUnavailable = userStatus.data?.officialHistoryAvailable === false;
 
   return {
     userInfo: {
@@ -73,10 +79,17 @@ export function useUserData({ handle, enabled = true }: UseUserDataProps) {
       error: ratingHistory.error,
     },
     userStatus: {
-      data: userStatus.data,
+      data: officialSubmissions,
+      isLoading: userStatus.isLoading,
+      isError: userStatus.isError || officialHistoryUnavailable,
+      error: officialHistoryUnavailable ? new Error("Codeforces history unavailable") : userStatus.error,
+      refetch: userStatus.refetch
+    },
+    submissionHistory: {
+      data: userStatus.data?.submissions,
+      officialHistoryAvailable: userStatus.data?.officialHistoryAvailable,
       isLoading: userStatus.isLoading,
       isError: userStatus.isError,
-      error: userStatus.error,
       refetch: userStatus.refetch
     },
     isLoading: userInfo.isLoading || ratingHistory.isLoading || userStatus.isLoading,

@@ -1,5 +1,6 @@
 "use client";
 
+import { distinctOfficialSolves } from "@/lib/utils/solves";
 import React, { useMemo } from 'react';
 import { CFSubmission } from '@/types';
 import { Flame, Calendar, Trophy, Zap } from 'lucide-react';
@@ -14,11 +15,8 @@ export function StreakStats({ submissions, isLoading }: StreakStatsProps) {
         if (!submissions || submissions.length === 0) return { current: 0, longest: 0 };
 
         const solveDates = new Set<string>();
-        submissions.forEach(sub => {
-            if (sub.verdict === "OK") {
-                const date = new Date(sub.creationTimeSeconds * 1000).toDateString();
-                solveDates.add(date);
-            }
+        distinctOfficialSolves(submissions).forEach(sub => {
+            solveDates.add(new Date(sub.creationTimeSeconds * 1000).toDateString());
         });
 
         const sortedDates = Array.from(solveDates).map(d => new Date(d)).sort((a, b) => b.getTime() - a.getTime());
@@ -99,7 +97,7 @@ export function StreakStats({ submissions, isLoading }: StreakStatsProps) {
                     <Zap className="w-4 h-4 text-yellow-500" />
                     <span className="text-[10px] font-bold uppercase tracking-wider">Solving Speed</span>
                 </div>
-                <span className="text-xs font-bold">{submissions.filter(s => s.verdict === "OK").length > 0 ? (submissions.filter(s => s.verdict === "OK").length / 30).toFixed(1) : 0} problems/day (avg)</span>
+                <span className="text-xs font-bold">{(distinctOfficialSolves(submissions).filter(s => Date.now() - s.creationTimeSeconds * 1000 <= 30 * 86400000).length / 30).toFixed(1)} problems/day (avg)</span>
             </div>
         </div>
     );

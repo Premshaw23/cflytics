@@ -34,6 +34,8 @@ export interface ProblemTableProps {
     handle?: string;
     solvedIds?: string[];
     attemptedIds?: string[];
+    passedPracticeIds?: string[];
+    officialUnavailable?: boolean;
 }
 
 export function ProblemTable({
@@ -43,7 +45,9 @@ export function ProblemTable({
     onSort,
     handle = "",
     solvedIds = [],
-    attemptedIds = []
+    attemptedIds = [],
+    passedPracticeIds = [],
+    officialUnavailable = false
 }: ProblemTableProps) {
     const renderSortIcon = (columnKey: keyof CFProblem | 'solvedCount') => {
         if (sortConfig?.key !== columnKey) return <ArrowUpDown className="ml-2 h-4 w-4" />;
@@ -114,9 +118,9 @@ export function ProblemTable({
                                             {solvedIds.includes(`${problem.contestId}${problem.index}`) ? (
                                                 <span title="Solved"><CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /></span>
                                             ) : attemptedIds.includes(`${problem.contestId}${problem.index}`) ? (
-                                                <span title="Attempted"><Clock className="w-4 h-4 text-amber-500 shrink-0" /></span>
+                                                <span title={passedPracticeIds.includes(`${problem.contestId}${problem.index}`) ? "Passed local tests" : "Attempted"}><Clock className="w-4 h-4 text-amber-500 shrink-0" /></span>
                                             ) : (
-                                                <span title="Unattempted"><CircleDashed className="w-4 h-4 text-muted-foreground/30 shrink-0" /></span>
+                                                <span title={officialUnavailable ? "Codeforces status unavailable" : "Unattempted"}><CircleDashed className="w-4 h-4 text-muted-foreground/30 shrink-0" /></span>
                                             )}
                                             <a
                                                 href={`/problems/${problem.contestId}${problem.index}`}

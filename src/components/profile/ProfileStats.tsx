@@ -1,5 +1,6 @@
 "use client";
 
+import { distinctOfficialSolves } from "@/lib/utils/solves";
 import React from "react";
 import {
     Trophy,
@@ -33,8 +34,7 @@ export function ProfileStats({ user, submissions, isLoading }: ProfileStatsProps
         );
     }
 
-    const solvedCount = submissions?.filter(s => s.verdict === "OK").length || 0;
-    // Unique problems logic could be added here
+    const solvedCount = distinctOfficialSolves(submissions || []).length;
 
     return (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">

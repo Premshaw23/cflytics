@@ -463,43 +463,43 @@ export function TestCasePanel({
                                                     </div>
                                                 </div>
 
-                                                <div className="p-6">
-                                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                                <div className="min-w-0 p-4 sm:p-6">
+                                                    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4 sm:gap-6">
                                                         {/* Input Section */}
-                                                        <div className="space-y-2">
+                                                        <div className="min-w-0 space-y-2">
                                                             <div className="flex items-center justify-between px-1">
                                                                 <span className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest text-zinc-500">input</span>
                                                                 <Database className="w-3 h-3 text-muted-foreground/40" />
                                                             </div>
                                                             <div className="relative group/field">
-                                                                <pre className="rounded-2xl bg-zinc-950/5 p-4 min-h-[100px] max-h-[160px] overflow-y-auto text-xs font-mono border border-border/5 dark:bg-zinc-950/20">
+                                                                <pre className="rounded-2xl bg-zinc-950/5 p-4 min-h-[100px] max-h-[160px] overflow-auto text-xs font-mono border border-border/5 dark:bg-zinc-950/20">
                                                                     {result.input || 'No input data'}
                                                                 </pre>
                                                             </div>
                                                         </div>
 
                                                         {/* Expected Section */}
-                                                        <div className="space-y-2">
+                                                        <div className="min-w-0 space-y-2">
                                                             <div className="flex items-center justify-between px-1">
                                                                 <span className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest text-zinc-500">expected output</span>
                                                                 <CheckCircle2 className="w-3 h-3 text-muted-foreground/40" />
                                                             </div>
                                                             <div className="relative group/field">
-                                                                <pre className="rounded-2xl bg-emerald-500/5 p-4 min-h-[100px] max-h-[160px] overflow-y-auto text-xs font-mono border border-emerald-500/10 text-emerald-600/80 dark:text-emerald-400/80">
+                                                                <pre className="rounded-2xl bg-emerald-500/5 p-4 min-h-[100px] max-h-[160px] overflow-auto text-xs font-mono border border-emerald-500/10 text-emerald-600/80 dark:text-emerald-400/80">
                                                                     {result.expectedOutput || 'N/A'}
                                                                 </pre>
                                                             </div>
                                                         </div>
 
                                                         {/* Actual/Output Section */}
-                                                        <div className="space-y-2">
+                                                        <div className="min-w-0 space-y-2">
                                                             <div className="flex items-center justify-between px-1">
                                                                 <span className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest text-zinc-500">your output</span>
                                                                 <LayoutPanelTop className="w-3 h-3 text-muted-foreground/40" />
                                                             </div>
                                                             <div className="relative group/field">
                                                                 <pre className={cn(
-                                                                    "rounded-2xl p-4 min-h-[100px] max-h-[160px] overflow-y-auto text-xs font-mono border transition-all",
+                                                                    "rounded-2xl p-4 min-h-[100px] max-h-[160px] overflow-auto text-xs font-mono border transition-all",
                                                                     result.verdict === 'AC'
                                                                         ? "bg-emerald-500/5 border-emerald-500/10 text-emerald-500"
                                                                         : "bg-destructive/5 border-destructive/10 text-destructive"
@@ -513,16 +513,16 @@ export function TestCasePanel({
                                                     {result.error && (
                                                         <div
                                                             role="alert"
-                                                            className="mx-6 mb-5 flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs text-destructive"
+                                                            className="mt-5 flex min-w-0 items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs leading-relaxed text-destructive"
                                                         >
                                                             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                                                            <span className="whitespace-pre-wrap">{result.error}</span>
+                                                            <span className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{result.error}</span>
                                                         </div>
                                                     )}
 
                                                     {/* Metrics Footer */}
-                                                    <div className="mt-6 pt-4 border-t border-border/40 flex items-center justify-between">
-                                                        <div className="flex gap-6">
+                                                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-4">
+                                                        <div className="flex flex-wrap gap-4 sm:gap-6">
                                                             <div className="flex items-center gap-2 group/metric">
                                                                 <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-500 group-hover/metric:bg-blue-500 group-hover/metric:text-white transition-all">
                                                                     <Clock className="w-3 h-3" />
@@ -544,9 +544,9 @@ export function TestCasePanel({
                                                         </div>
 
                                                         {result.message && (
-                                                            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-muted/30 border border-border/50 text-[10px] font-bold text-muted-foreground/80">
-                                                                <AlertCircle className="w-3 h-3" />
-                                                                {result.message}
+                                                            <div className="flex min-w-0 max-w-full items-start gap-2 rounded-xl border border-border/50 bg-muted/30 px-3 py-1.5 text-[10px] font-bold text-muted-foreground/80">
+                                                                <AlertCircle className="mt-0.5 w-3 h-3 shrink-0" />
+                                                                <span className="min-w-0 [overflow-wrap:anywhere]">{result.message}</span>
                                                             </div>
                                                         )}
                                                     </div>
@@ -579,9 +579,13 @@ export function TestCasePanel({
                                                 <span className="text-[10px] text-muted-foreground font-mono">
                                                     {formatDistanceToNow(new Date(sub.createdAt), { addSuffix: true })}
                                                 </span>
-                                                {sub.source === 'codeforces' && (
+                                                {sub.source === 'codeforces' ? (
                                                     <Badge variant="outline" className="text-[8px] h-4 leading-none border-blue-500/30 text-blue-500 uppercase font-black px-1.5 shadow-sm shadow-blue-500/5 bg-blue-500/5">
                                                         Codeforces Official
+                                                    </Badge>
+                                                ) : (
+                                                    <Badge variant="outline" className="text-[8px] h-4 leading-none text-muted-foreground">
+                                                        {sub.verdict === 'AC' || sub.verdict === 'OK' ? 'Passed local tests' : 'Local practice'}
                                                     </Badge>
                                                 )}
                                             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { distinctOfficialSolves } from "@/lib/utils/solves";
 import React, { useMemo } from "react";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +26,8 @@ export function AdvancedInsights({ submissions, ratingHistory, currentRating = 0
     const insights = useMemo(() => {
         if (!submissions.length) return null;
 
-        const solved = submissions.filter(s => s.verdict === "OK");
+        const solved = distinctOfficialSolves(submissions);
+        const acceptedAttempts = submissions.filter(s => s.verdict === "OK").length;
         const attempted = submissions.length;
 
         // 1. Weak Areas Identification
@@ -66,7 +68,7 @@ export function AdvancedInsights({ submissions, ratingHistory, currentRating = 0
             weakAreas,
             ratingTrend,
             recommendedDifficulty,
-            accuracy: (solved.length / attempted) * 100
+            accuracy: (acceptedAttempts / attempted) * 100
         };
     }, [submissions, ratingHistory, currentRating]);
 
