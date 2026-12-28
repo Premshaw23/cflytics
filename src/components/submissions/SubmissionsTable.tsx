@@ -14,10 +14,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Check, X, Clock, AlertTriangle, Code2 } from "lucide-react";
-import { CFSubmission } from "@/types";
+import { CFSubmission, SubmissionHistoryEntry } from "@/types";
 
 interface SubmissionsTableProps {
-    submissions: CFSubmission[];
+    submissions: (CFSubmission | SubmissionHistoryEntry)[];
     isLoading?: boolean;
 }
 
@@ -31,6 +31,7 @@ export function SubmissionsTable({ submissions, isLoading }: SubmissionsTablePro
 
     const getVerdictStyle = (verdict: string) => {
         switch (verdict) {
+            case "AC":
             case "OK": return {
                 badge: "bg-green-100 text-green-700 dark:bg-green-500/10 dark:text-green-500 border-green-200 dark:border-green-500/20 hover:bg-green-200 dark:hover:bg-green-500/20",
                 icon: <Check className="w-3 h-3 mr-1.5" />
@@ -83,18 +84,21 @@ export function SubmissionsTable({ submissions, isLoading }: SubmissionsTablePro
                         <TableBody>
                             {currentSubmissions.map((sub) => {
                                 const style = getVerdictStyle(sub.verdict || "TESTING");
-                                const problemId = `${sub.contestId}${sub.problem.index}`;
+                                const problemId = `${sub.problem.contestId ?? sub.contestId}${sub.problem.index}`;
+                                const isLocal = "source" in sub && sub.source === "local";
                                 return (
                                     <TableRow key={sub.id} className="border-b border-border/10 hover:bg-primary/[0.02] transition-colors group h-20">
                                         <TableCell className="font-mono text-[10px] font-black text-muted-foreground/50 pl-10 group-hover:text-primary transition-colors">
-                                            <a
+                                            {isLocal ? (
+                                                <span>Local practice</span>
+                                            ) : <a
                                                 href={`https://codeforces.com/contest/${sub.contestId}/submission/${sub.id}`}
                                                 target="_blank"
                                                 rel="noreferrer"
                                                 className="flex items-center gap-2"
                                             >
                                                 #{sub.id} <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100" />
-                                            </a>
+                                            </a>}
                                         </TableCell>
                                         <TableCell>
                                             <div className="flex flex-col gap-1.5">
@@ -126,7 +130,7 @@ export function SubmissionsTable({ submissions, isLoading }: SubmissionsTablePro
                                         <TableCell>
                                             <Badge variant="outline" className={`font-black text-[9px] uppercase tracking-widest px-3 py-1.5 rounded-full border-none shadow-sm transition-all ${style.badge}`}>
                                                 {style.icon}
-                                                {sub.verdict ? sub.verdict.replace(/_/g, " ") : "TESTING"}
+                                                {isLocal && (sub.verdict === "AC" || sub.verdict === "OK") ? "Passed local tests" : sub.verdict ? sub.verdict.replace(/_/g, " ") : "TESTING"}
                                             </Badge>
                                         </TableCell>
                                         <TableCell className="text-[10px] font-mono font-bold text-muted-foreground/60">

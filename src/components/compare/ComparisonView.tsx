@@ -1,5 +1,6 @@
 "use client";
 
+import { distinctOfficialSolves } from "@/lib/utils/solves";
 import React from "react";
 import Image from "next/image";
 import { ArrowLeftRight, Trophy, TrendingUp, Target, Zap } from "lucide-react";
@@ -60,7 +61,7 @@ export function ComparisonView({
 }: ComparisonViewProps) {
 
     const getSolvedCount = (subs: CFSubmission[]) =>
-        new Set(subs.filter(s => s.verdict === "OK").map(s => `${s.problem.contestId}-${s.problem.index}`)).size;
+        distinctOfficialSolves(subs).length;
 
     const u1Solved = getSolvedCount(user1Submissions);
     const u2Solved = getSolvedCount(user2Submissions);

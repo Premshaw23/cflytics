@@ -1,5 +1,6 @@
 "use client";
 
+import { distinctOfficialSolves } from "@/lib/utils/solves";
 import dynamic from "next/dynamic";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useUserData } from "@/lib/hooks/useUserData";
@@ -111,7 +112,8 @@ export default function AnalyticsClient() {
     }
 
     const submissions = userStatus.data || [];
-    const solved = submissions.filter(s => s.verdict === "OK");
+    const solved = distinctOfficialSolves(submissions);
+    const acceptedAttempts = submissions.filter(s => s.verdict === "OK").length;
     const avgDifficulty = solved.length > 0
         ? (solved.reduce((acc, curr) => acc + (curr.problem.rating || 0), 0) / solved.length).toFixed(0)
         : 0;
@@ -157,7 +159,7 @@ export default function AnalyticsClient() {
                     title="Problems Solved"
                     value={solved.length}
                     icon={CheckCircle2}
-                    description={`Success Rate: ${submissions.length > 0 ? ((solved.length / submissions.length) * 100).toFixed(1) : 0}%`}
+                    description={`Acceptance Rate: ${submissions.length > 0 ? ((acceptedAttempts / submissions.length) * 100).toFixed(1) : 0}%`}
                     trendColor="text-green-500"
                 />
                 <StatsCard

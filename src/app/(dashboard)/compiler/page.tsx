@@ -33,7 +33,7 @@ function CompilerContent() {
     const { user, status: authStatus } = useAuth()
     const router = useRouter()
     const queryClient = useQueryClient()
-    const { data: statusData, refetch: statusRefetch, isFetching: isStatusFetching } = useUserProblemStatus()
+    const { data: statusData, refetch: statusRefetch, isFetching: isStatusFetching, isError: statusError } = useUserProblemStatus()
     const { userInfo } = useUserData({ handle: user?.handle || '', enabled: !!user?.handle })
     const {
         data: problemsData,
@@ -44,6 +44,7 @@ function CompilerContent() {
     const normId = problemId ? normalizeProblemId(problemId) : ""
     const isSolved = normId && statusData?.solvedIds.includes(normId)
     const isAttempted = normId && statusData?.attemptedIds.includes(normId) && !isSolved
+    const practicePassed = normId && statusData?.passedPracticeIds.includes(normId) && !isSolved
 
     // States
     const [language, setLanguage] = useState('cpp')
@@ -329,9 +330,10 @@ function CompilerContent() {
 
             const data = await response.json()
             if (data.success) {
-                toast.success("Submission saved successfully!")
+                toast.success(verdict === "AC" ? "Local tests passed. Submit on Codeforces for an official verdict." : "Practice submission saved.")
                 // Refetch problem status to update UI immediately
                 queryClient.invalidateQueries({ queryKey: ["user-problems-status"] });
+                queryClient.invalidateQueries({ queryKey: ["user", "status", user.handle] });
             } else {
                 toast.error("Failed to save submission history.")
             }
@@ -500,12 +502,12 @@ function CompilerContent() {
                                     ) : isAttempted ? (
                                         <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20">
                                             <HistoryIcon className="w-3.5 h-3.5 text-amber-500" />
-                                            <span className="text-[10px] font-bold text-amber-500 uppercase tracking-tight">Attempted</span>
+                                            <span className="text-[10px] font-bold text-amber-500 uppercase tracking-tight">{practicePassed ? "Passed local tests" : "Attempted"}</span>
                                         </div>
                                     ) : problemId && (
                                         <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-muted/20 border border-border/50">
                                             <Database className="w-3.5 h-3.5 text-muted-foreground" />
-                                            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-tight">Unsolved</span>
+                                            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-tight">{statusError || statusData?.officialHistoryAvailable === false ? "Status unavailable" : "Unsolved"}</span>
                                         </div>
                                     )}
                                 </button>

@@ -48,7 +48,7 @@ CFlytics is a Codeforces analytics and practice platform. It helps competitive p
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 24 (24.15 or newer, to run the test suite)
 - PostgreSQL database
 - Redis (optional, for caching)
 - Judge0 instance (for code execution)

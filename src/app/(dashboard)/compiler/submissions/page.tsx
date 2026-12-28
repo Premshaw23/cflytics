@@ -246,8 +246,10 @@ function SubmissionHistoryContent() {
                                             <TableCell className="pl-6 font-bold text-sm">
                                                 <div className="flex flex-col">
                                                     <span className="text-xs font-black text-muted-foreground mb-0.5">{sub.problemId}</span>
-                                                    {sub.source === 'codeforces' && (
+                                                    {sub.source === 'codeforces' ? (
                                                         <span className="text-[8px] text-indigo-500 font-black uppercase tracking-tighter">CF Official</span>
+                                                    ) : (
+                                                        <span className="text-[8px] text-muted-foreground font-bold uppercase">Local practice</span>
                                                     )}
                                                 </div>
                                             </TableCell>
@@ -255,7 +257,7 @@ function SubmissionHistoryContent() {
                                                 <Badge variant="outline" className={`rounded-lg py-1 px-2 font-bold text-[10px] ${getVerdictStyle(sub.verdict)}`}>
                                                     <div className="flex items-center gap-1.5 uppercase">
                                                         {getVerdictIcon(sub.verdict)}
-                                                        {sub.verdict} ({sub.testsPassed}/{sub.testsTotal || '?'})
+                                                        {sub.source !== 'codeforces' && (sub.verdict === 'AC' || sub.verdict === 'OK') ? 'Passed local tests' : sub.verdict} ({sub.testsPassed}/{sub.testsTotal || '?'})
                                                     </div>
                                                 </Badge>
                                             </TableCell>
@@ -294,7 +296,7 @@ function SubmissionHistoryContent() {
                                 <CardHeader className="bg-muted/30 pb-4">
                                     <div className="flex items-center justify-between mb-2">
                                         <Badge className={getVerdictStyle(selectedSubmission.verdict)} variant="outline">
-                                            {selectedSubmission.verdict}
+                                            {selectedSubmission.source !== 'codeforces' && (selectedSubmission.verdict === 'AC' || selectedSubmission.verdict === 'OK') ? 'Passed local tests' : selectedSubmission.verdict}
                                         </Badge>
                                         <span className="text-[10px] font-mono font-bold text-muted-foreground">
                                             {format(new Date(selectedSubmission.createdAt), 'PPpp')}

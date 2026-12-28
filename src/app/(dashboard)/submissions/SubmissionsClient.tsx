@@ -2,6 +2,7 @@
 
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { distinctOfficialSolves } from "@/lib/utils/solves";
 import { useUserData } from "@/lib/hooks/useUserData";
 import { SubmissionsTable } from "@/components/submissions/SubmissionsTable";
 import { VerdictChart } from "@/components/submissions/VerdictChart";
@@ -37,7 +38,7 @@ export default function SubmissionsClient() {
         }
     }, [urlHandle, router]);
 
-    const { userStatus } = useUserData({
+    const { submissionHistory } = useUserData({
         handle: handle || "",
         enabled: !!handle
     });
@@ -52,7 +53,7 @@ export default function SubmissionsClient() {
     const handleRefresh = async () => {
         setIsRefreshing(true);
         try {
-            await userStatus.refetch();
+            await submissionHistory.refetch();
         } finally {
             setIsRefreshing(false);
         }
@@ -113,11 +114,11 @@ export default function SubmissionsClient() {
         );
     }
 
-    if (userStatus.isLoading) {
+    if (submissionHistory.isLoading) {
         return <LoadingSpinner label={`Decryption: ${handle}...`} />;
     }
 
-    if (userStatus.isError) {
+    if (submissionHistory.isError) {
         return (
             <ErrorState
                 title="USER NOT FOUND"
@@ -127,14 +128,17 @@ export default function SubmissionsClient() {
         );
     }
 
-    const submissions = (userStatus.data || []).filter(s =>
+    const submissions = (submissionHistory.data || []).filter(s =>
         !problemId || `${s.contestId}${s.problem.index}`.toLowerCase() === problemId.toLowerCase()
     );
 
     // Calculate basic stats
     const total = submissions.length;
-    const ac = submissions.filter(s => s.verdict === "OK").length;
-    const acRate = total > 0 ? ((ac / total) * 100).toFixed(1) : "0.0";
+    const official = submissions.filter(s => s.source === "codeforces");
+    const available = submissionHistory.officialHistoryAvailable !== false;
+    const ac = distinctOfficialSolves(official).length;
+    const acceptedAttempts = official.filter(s => s.verdict === "OK").length;
+    const acRate = official.length > 0 ? ((acceptedAttempts / official.length) * 100).toFixed(1) : "0.0";
 
     const langCounts = submissions.reduce((acc, sub) => {
         acc[sub.programmingLanguage] = (acc[sub.programmingLanguage] || 0) + 1;
@@ -210,12 +214,18 @@ export default function SubmissionsClient() {
                 </div>
             </div>
 
+            {!available && (
+                <p role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
+                    Codeforces history is unavailable. Showing local practice records only.
+                </p>
+            )}
+
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[
                     { label: "Total Artifacts", value: total, icon: Activity, color: "text-blue-500", bg: "bg-blue-500/10", border: "border-blue-500/20" },
-                    { label: "Validated Solves", value: ac, icon: CheckCircle2, color: "text-emerald-500", bg: "bg-emerald-500/10", border: "border-emerald-500/20" },
-                    { label: "Efficiency Rating", value: `${acRate}%`, icon: Target, color: "text-orange-500", bg: "bg-orange-500/10", border: "border-orange-500/20" },
+                    { label: "Official Solves", value: available ? ac : "Unavailable", icon: CheckCircle2, color: "text-emerald-500", bg: "bg-emerald-500/10", border: "border-emerald-500/20" },
+                    { label: "CF Acceptance Rate", value: available ? `${acRate}%` : "Unavailable", icon: Target, color: "text-orange-500", bg: "bg-orange-500/10", border: "border-orange-500/20" },
                     { label: "Primary Protocol", value: topLang, icon: Code2, color: "text-purple-500", bg: "bg-purple-500/10", border: "border-purple-500/20" },
                 ].map((stat, i) => (
                     <Card key={i} className="relative overflow-hidden group border-border/40 bg-card/40 backdrop-blur-xl rounded-[20px] py-4 transition-all duration-500 hover:border-primary/30 hover:shadow-2xl">
@@ -254,7 +264,7 @@ export default function SubmissionsClient() {
                             ANALYTICS
                         </h2>
                     </div>
-                    <VerdictChart submissions={submissions} />
+                    {available ? <VerdictChart submissions={official} /> : <p className="text-sm text-muted-foreground">Official verdicts unavailable.</p>}
                 </div>
             </div>
         </div>

@@ -39,7 +39,7 @@ export default function CompareClient() {
     }
 
     const isLoading = user1.isLoading || user2.isLoading;
-    const isError = user1.userInfo.isError || user2.userInfo.isError;
+    const isError = user1.userInfo.isError || user2.userInfo.isError || user1.userStatus.isError || user2.userStatus.isError;
 
     if (isError) {
         return (

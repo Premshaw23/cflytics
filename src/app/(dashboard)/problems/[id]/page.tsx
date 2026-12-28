@@ -6,6 +6,7 @@ import { ExternalLink, Code2, ChevronLeft, Clock, Timer, Database } from 'lucide
 import Link from 'next/link'
 import { Metadata } from 'next'
 
+import { fetchOfficialSubmissions } from '@/lib/api/official-submissions'
 import { requireAuthUser } from '@/lib/auth/session'
 import { scrapeProblem } from '@/lib/api/scraper'
 import { SampleTestCases } from '@/components/problems/SampleTestCases'
@@ -61,24 +62,19 @@ export default async function ProblemDetailPage({
     const user = await requireAuthUser();
     let status: 'solved' | 'attempted' | 'unsolved' = 'unsolved';
     let hasLocalAC = false;
+    let officialUnavailable = false;
 
     if (user && problem) {
-        // 1. Check Codeforces for Solved status
-        try {
-            const cfResponse = await fetch(`https://codeforces.com/api/user.status?handle=${user.handle}&from=1&count=500`, {
-                next: { revalidate: 300 } // Cache for 5 mins
-            });
-            const cfData = await cfResponse.json();
-            if (cfData.status === 'OK') {
-                const isCfSolved = cfData.result.some((sub: any) =>
-                    sub.problem.contestId.toString() === problem.contestId &&
-                    sub.problem.index === problem.index &&
-                    sub.verdict === 'OK'
-                );
-                if (isCfSolved) status = 'solved';
-            }
-        } catch (e) {
-            console.error("CF Status fetch failed:", e);
+        // An official solve requires a Codeforces acceptance.
+        const official = await fetchOfficialSubmissions(user.handle);
+        officialUnavailable = official === null;
+        if (official) {
+            const matching = official.filter(sub =>
+                String(sub.problem.contestId) === problem.contestId &&
+                sub.problem.index === problem.index
+            );
+            if (matching.some(sub => sub.verdict === 'OK')) status = 'solved';
+            else if (matching.length > 0) status = 'attempted';
         }
 
         // 2. Check for local progress
@@ -149,7 +145,7 @@ export default async function ProblemDetailPage({
                             )}
                             {hasLocalAC && status !== 'solved' && (
                                 <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 px-2 py-0.5 animate-pulse">
-                                    Local AC - Ready to Submit
+                                    Passed local tests - Submit on CF
                                 </Badge>
                             )}
                             <ProblemRetryButton
@@ -235,7 +231,7 @@ export default async function ProblemDetailPage({
                                     "text-sm font-semibold capitalize",
                                     status === 'solved' && "text-emerald-600 dark:text-emerald-400",
                                     status === 'attempted' && "text-amber-600 dark:text-amber-400"
-                                )}>{status}</p>
+                                )}>{officialUnavailable ? (hasLocalAC ? 'Passed local tests; CF status unavailable' : status === 'attempted' ? 'Attempted; CF status unavailable' : 'CF status unavailable') : status}</p>
                             </div>
                         </Card>
                     </div>

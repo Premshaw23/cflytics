@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, Sparkles, Target, Zap, Filter, ChevronDown, Check } from 'lucide-react';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
+import { ErrorState } from '@/components/shared/ErrorState';
 import { Card } from '@/components/ui/card';
 import { CF_TAGS } from '@/config/constants';
 import {
@@ -30,7 +31,7 @@ export default function RecommendPage() {
         }
     }, []);
 
-    const { recommendations, isLoading, userRating } = useRecommendations({
+    const { recommendations, isLoading, userRating, isError, refetch } = useRecommendations({
         handle: submittedHandle,
         tag: selectedTag
     });
@@ -52,7 +53,7 @@ export default function RecommendPage() {
                     </h1>
                     <p className="text-xl text-muted-foreground">
                         Enter your handle to get personalized problem suggestions based on your current rating.
-                        We curate problems that are slightly above your level (+100 to +300 difficulty) to help you improve.
+                        We curate problems that are at your level or up to 300 rating points above it to help you improve.
                     </p>
                 </div>
 
@@ -133,6 +134,8 @@ export default function RecommendPage() {
                 <div className="min-h-[400px] flex items-center justify-center">
                     <LoadingSpinner label="Analyzing your profile and finding suitable problems..." />
                 </div>
+            ) : isError ? (
+                <ErrorState message="Codeforces history is unavailable. Please try again." onRetry={() => refetch()} />
             ) : recommendations.length === 0 ? (
                 <div className="text-center py-20 border-2 border-dashed rounded-xl">
                     <p className="text-xl font-bold text-muted-foreground">No recommendations found.</p>

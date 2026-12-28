@@ -2,75 +2,46 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthSession } from "@/lib/auth/session";
 import prisma from "@/lib/db/prisma";
 import { normalizeProblemId } from "@/lib/utils";
+import { fetchOfficialSubmissions } from "@/lib/api/official-submissions";
+import { distinctOfficialSolves } from "@/lib/utils/solves";
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
     const session = await getAuthSession();
     if (!session.user) {
-      return NextResponse.json({ solvedIds: [], attemptedIds: [] });
+      return NextResponse.json({ solvedIds: [], attemptedIds: [], passedPracticeIds: [], officialHistoryAvailable: null });
     }
-
-    // 1. Get user's CF handle
     const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { handle: true }
+      where: { id: session.user.id }, select: { handle: true }
     });
-
     if (!user?.handle) {
-      return NextResponse.json({ solvedIds: [], attemptedIds: [] });
+      return NextResponse.json({ solvedIds: [], attemptedIds: [], passedPracticeIds: [], officialHistoryAvailable: null });
     }
 
-    // 2. Fetch Solved Problems from Codeforces API
-    let solvedIds = new Set<string>();
-    try {
-      const cfResponse = await fetch(`https://codeforces.com/api/user.status?handle=${user.handle}&from=1&count=1000`, {
-        cache: 'no-store' 
-      });
-      const cfData = await cfResponse.json();
-      
-      if (cfData.status === 'OK') {
-        cfData.result.forEach((sub: any) => {
-          if (sub.verdict === 'OK') {
-            const problemId = `${sub.problem.contestId}${sub.problem.index}`;
-            solvedIds.add(problemId);
-          }
-        });
+    const [official, local] = await Promise.all([
+      fetchOfficialSubmissions(user.handle),
+      prisma.submission.findMany({
+        where: { userId: session.user.id }, select: { problemId: true, verdict: true }
+      })
+    ]);
+    const solvedIds = new Set(distinctOfficialSolves(official ?? [])
+      .filter(s => s.problem.contestId !== undefined)
+      .map(s => normalizeProblemId(`${s.problem.contestId}${s.problem.index}`)));
+    const attemptedIds = new Set(local.map(s => normalizeProblemId(s.problemId)));
+    const passedPracticeIds = new Set(local.filter(s => s.verdict === "AC" || s.verdict === "OK").map(s => normalizeProblemId(s.problemId)));
+    for (const sub of official ?? []) {
+      if (sub.problem.contestId !== undefined) {
+        attemptedIds.add(normalizeProblemId(`${sub.problem.contestId}${sub.problem.index}`));
       }
-    } catch (cfError) {
-      console.error("CF API Error:", cfError);
-      // If CF API fails, we continue with empty solvedIds or could potentially rely on history
     }
-
-    // 3. Fetch Attempted Problems from Local DB
-    const localSubmissions = await prisma.submission.findMany({
-      where: {
-        userId: session.user.id,
-      },
-      select: {
-        problemId: true,
-        verdict: true,
-      },
-    });
-
-    const attemptedIds = new Set<string>();
-    localSubmissions.forEach((s) => {
-      const normId = normalizeProblemId(s.problemId);
-      if (s.verdict === 'AC' || s.verdict === 'OK') {
-        solvedIds.add(normId);
-      } else {
-        attemptedIds.add(normId);
-      }
-    });
-
     return NextResponse.json({
-      solvedIds: Array.from(solvedIds),
-      attemptedIds: Array.from(attemptedIds).filter(id => !solvedIds.has(id)),
+      solvedIds: [...solvedIds],
+      attemptedIds: [...attemptedIds].filter(id => !solvedIds.has(id)),
+      passedPracticeIds: [...passedPracticeIds],
+      officialHistoryAvailable: official !== null
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("API Error (problems-status):", error);
-    return NextResponse.json(
-      { error: "Internal Server Error" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
